@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Впечатления | 100 дел на лето 2026</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #fff3e0, #fce4ec);
+            margin: 0;
+            padding: 20px;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        header {
+            background: rgba(255,255,255,0.8);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+        }
+        .nav-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        h1 { color: #5d4037; margin: 0; }
+        .nav-links {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #5d4037;
+            font-weight: bold;
+            padding: 8px 16px;
+            border-radius: 30px;
+            background: #fff3e0;
+            transition: 0.3s;
+        }
+        .nav-links a:hover { background: #ffcc80; color: white; }
+
+        .diary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .diary-card {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+        }
+        .diary-card input, .diary-card select, .diary-card textarea {
+            width: 100%;
+            margin-top: 8px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+        .diary-card textarea { height: 60px; resize: vertical; }
+        .diary-card label { font-weight: bold; font-size: 0.9rem; color: #555; }
+        
+        .rating { display: flex; gap: 5px; }
+        .star { font-size: 1.5rem; cursor: pointer; color: #ddd; transition: 0.2s; }
+        .star.active { color: #ffb300; }
+
+        @media (max-width: 600px) {
+            .diary-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div class="nav-header">
+            <h1>📖 Дневник впечатлений</h1>
+            <div class="nav-links">
+                <a href="index.html">Главная</a>
+                <a href="photos.html">Фотки</a>
+                <a href="food.html">Вкусности</a>
+                <a href="active.html">Активности</a>
+                <a href="fun.html">Приколы</a>
+                <a href="diary.html">Впечатления</a>
+                 <a href="about.html"> О нас</a>
+                <a href="books.html"> Книги</a>
+                <a href="movies.html"> Фильмы</a>
+                <a href="notes.html"> Заметки</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="diary-grid" id="diaryGrid"></div>
+</div>
+<script>
+    function generateDiary() {
+        const grid = document.getElementById('diaryGrid');
+        grid.innerHTML = '';
+        
+        // 92 дня: июнь (30), июль (31), август (31)
+        const months = [
+            { name: 'июня', days: 30 },
+            { name: 'июля', days: 31 },
+            { name: 'августа', days: 31 }
+        ];
+        
+        // Загружаем сохранённые данные
+        let savedDiary = {};
+        try {
+            const saved = localStorage.getItem('diary_data');
+            if (saved) savedDiary = JSON.parse(saved);
+        } catch(e) {}
+        
+        let dayCounter = 1;
+        months.forEach(month => {
+            for (let d = 1; d <= month.days; d++) {
+                const card = document.createElement('div');
+                card.className = 'diary-card';
+                const dateLabel = `${d} ${month.name}`;
+                const dayKey = `${month.name}_${d}`;
+                
+                // Загружаем сохранённые значения
+                const savedRating = savedDiary[dayKey]?.rating || 0;
+                const savedText = savedDiary[dayKey]?.text || '';
+                
+                card.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-weight:bold;">${dateLabel}</span>
+                    </div>
+                    <label>Оценка (1-10):</label>
+                    <div class="rating" data-day="${dayKey}">
+                        ${[1,2,3,4,5,6,7,8,9,10].map(n => 
+                            `<span class="star ${n <= savedRating ? 'active' : ''}" data-val="${n}">★</span>`
+                        ).join('')}
+                    </div>
+                    <label>Впечатление:</label>
+                    <textarea placeholder="Что произошло сегодня?">${savedText}</textarea>
+                `;
+                grid.appendChild(card);
+                dayCounter++;
+            }
+        });
+
+        // Логика звезд с сохранением
+        document.querySelectorAll('.rating').forEach(rating => {
+            rating.querySelectorAll('.star').forEach(star => {
+                star.addEventListener('click', function() {
+                    const val = parseInt(this.dataset.val);
+                    const parent = this.parentElement;
+                    const dayKey = parent.dataset.day;
+                    
+                    parent.querySelectorAll('.star').forEach(s => {
+                        s.classList.toggle('active', parseInt(s.dataset.val) <= val);
+                    });
+                    
+                    // Сохраняем оценку
+                    let saved = JSON.parse(localStorage.getItem('diary_data') || '{}');
+                    if (!saved[dayKey]) saved[dayKey] = {};
+                    saved[dayKey].rating = val;
+                    localStorage.setItem('diary_data', JSON.stringify(saved));
+                });
+            });
+        });
+        
+        // Сохранение текста при вводе
+        document.querySelectorAll('.diary-card textarea').forEach((textarea, index) => {
+            // Восстанавливаем текст, если он есть (уже сделано выше)
+            
+            textarea.addEventListener('input', function() {
+                const dayKey = this.closest('.diary-card').querySelector('.rating').dataset.day;
+                let saved = JSON.parse(localStorage.getItem('diary_data') || '{}');
+                if (!saved[dayKey]) saved[dayKey] = {};
+                saved[dayKey].text = this.value;
+                localStorage.setItem('diary_data', JSON.stringify(saved));
+            });
+        });
+    }
+    generateDiary();
+</script>
+</body>
+</html>

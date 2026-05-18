@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Заметки | 100 дел на лето 2026</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #fce4ec, #e1bee7, #b3e5fc);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        header {
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+        }
+        .nav-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        h1 {
+            color: #4a148c;
+            margin: 0;
+        }
+        .nav-links {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #5e35b1;
+            font-weight: bold;
+            padding: 6px 16px;
+            border-radius: 30px;
+            background: #f3e5f5;
+            transition: 0.3s;
+            font-size: 0.9rem;
+        }
+        .nav-links a:hover {
+            background: #ce93d8;
+            color: white;
+        }
+        
+        /* Сетка заметок */
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        
+        .note-card {
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(5px);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            position: relative;
+            transition: 0.3s;
+        }
+        .note-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .note-card .date {
+            font-size: 0.8rem;
+            color: #888;
+            margin-bottom: 8px;
+        }
+        
+        .note-card .title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #4a148c;
+            margin-bottom: 8px;
+        }
+        
+        .note-card .text {
+            font-size: 0.95rem;
+            color: #333;
+            line-height: 1.5;
+        }
+        
+        .note-card .photo {
+            margin-top: 12px;
+            width: 100%;
+            aspect-ratio: 1/1;
+            border-radius: 15px;
+            overflow: hidden;
+            background: #f8f9fa;
+            position: relative;
+        }
+        .note-card .photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .note-card .photo input[type="file"] {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+        .note-card .photo .placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #ccc;
+            font-size: 2rem;
+        }
+        
+        .note-card .delete-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #fce4ec;
+            border: none;
+            color: #c62828;
+            padding: 4px 10px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: 0.3s;
+        }
+        .note-card .delete-btn:hover {
+            background: #ef9a9a;
+            color: white;
+        }
+        
+        /* Форма добавления */
+        .add-section {
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(5px);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+        .add-section h3 {
+            margin-top: 0;
+            color: #4a148c;
+        }
+        .add-section input, .add-section textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+        .add-section textarea {
+            height: 80px;
+            resize: vertical;
+        }
+        .add-section button {
+            padding: 10px 20px;
+            border: none;
+            background: #ab47bc;
+            color: white;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: bold;
+        }
+        .add-section button:hover {
+            background: #7b1fa2;
+            transform: scale(1.05);
+        }
+        
+        @media (max-width: 600px) {
+            .nav-links {
+                gap: 8px;
+            }
+            .nav-links a {
+                font-size: 0.8rem;
+                padding: 4px 12px;
+            }
+        }
+        /* ---- ШАПКА В ОДНУ СТРОКУ (только для заметок) ---- */
+.nav-links {
+    display: flex;
+    flex-wrap: nowrap !important;
+    gap: 5px !important;
+    overflow-x: auto !important;
+    justify-content: center !important;
+    padding-bottom: 5px !important;
+}
+
+.nav-links a {
+    font-size: 0.7rem !important;
+    padding: 3px 10px !important;
+    white-space: nowrap !important;
+}
+
+.nav-links::-webkit-scrollbar {
+    height: 3px;
+}
+.nav-links::-webkit-scrollbar-thumb {
+    background: #ce93d8;
+    border-radius: 10px;
+}
+.nav-links::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+@media (max-width: 600px) {
+    .nav-links a {
+        font-size: 0.6rem !important;
+        padding: 2px 6px !important;
+    }
+}
+.nav-links {
+    display: flex;
+    flex-wrap: nowrap !important;
+    gap: 4px !important;
+    overflow-x: visible !important;
+    justify-content: center !important;
+}
+
+.nav-links a {
+    font-size: 0.6rem !important;
+    padding: 2px 6px !important;
+}
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div class="nav-header">
+            <h1>📝 Заметки</h1>
+            <div class="nav-links">
+                <a href="index.html">Главная</a>
+                <a href="photos.html">Фотки</a>
+                <a href="food.html">Вкусности</a>
+                <a href="active.html">Активности</a>
+                <a href="fun.html">Приколы</a>
+                <a href="diary.html">Впечатления</a>
+                <a href="about.html"> О нас</a>
+                <a href="books.html"> Книги</a>
+                <a href="movies.html"> Фильмы</a>
+                <a href="notes.html"> Заметки</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Форма добавления заметки -->
+    <div class="add-section">
+        <h3>➕ Новая заметка</h3>
+        <input type="text" id="noteTitle" placeholder="Заголовок заметки...">
+        <textarea id="noteText" placeholder="Текст заметки..."></textarea>
+        <div style="margin: 8px 0;">
+            <label style="font-size: 0.9rem; color: #555;">📷 Фото (необязательно):</label>
+            <input type="file" id="notePhoto" accept="image/*">
+        </div>
+        <button onclick="addNote()">Сохранить заметку</button>
+    </div>
+
+    <!-- Сетка заметок -->
+    <div class="notes-grid" id="notesGrid">
+        <!-- Генерируется JS -->
+    </div>
+</div>
+
+<script>
+    let notes = [];
+    
+    function loadNotes() {
+        try {
+            const saved = localStorage.getItem('notes_list');
+            if (saved) notes = JSON.parse(saved);
+        } catch(e) {}
+        renderNotes();
+    }
+    
+    function renderNotes() {
+        const grid = document.getElementById('notesGrid');
+        grid.innerHTML = '';
+        
+        if (notes.length === 0) {
+            grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:40px; color:#aaa;">📝 Здесь пока нет заметок. Создайте первую!</div>';
+            return;
+        }
+        
+        // Сортируем по дате (новые сверху)
+        notes.sort((a, b) => new Date(b.date) - new Date(a.date));
+        
+        notes.forEach((note, index) => {
+            const card = document.createElement('div');
+            card.className = 'note-card';
+            
+            const date = new Date(note.date);
+            const dateStr = date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+            
+            let photoHtml = '';
+            if (note.photo) {
+                photoHtml = `
+                    <div class="photo">
+                        <img src="${note.photo}" alt="Фото">
+                    </div>
+                `;
+            } else {
+                photoHtml = `
+                    <div class="photo">
+                        <div class="placeholder">📷</div>
+                        <input type="file" accept="image/*" onchange="addPhotoToNote(${index}, event)">
+                    </div>
+                `;
+            }
+            
+            card.innerHTML = `
+                <button class="delete-btn" onclick="deleteNote(${index})">✕</button>
+                <div class="date">${dateStr}</div>
+                ${note.title ? `<div class="title">${note.title}</div>` : ''}
+                ${note.text ? `<div class="text">${note.text}</div>` : ''}
+                ${photoHtml}
+            `;
+            grid.appendChild(card);
+        });
+    }
+    
+    function addNote() {
+        const title = document.getElementById('noteTitle').value.trim();
+        const text = document.getElementById('noteText').value.trim();
+        const photoInput = document.getElementById('notePhoto');
+        
+        const newNote = {
+            title: title,
+            text: text,
+            date: new Date().toISOString(),
+            photo: null
+        };
+        
+        if (photoInput.files && photoInput.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                newNote.photo = e.target.result;
+                notes.push(newNote);
+                localStorage.setItem('notes_list', JSON.stringify(notes));
+                renderNotes();
+                // Очистить форму
+                document.getElementById('noteTitle').value = '';
+                document.getElementById('noteText').value = '';
+                document.getElementById('notePhoto').value = '';
+            };
+            reader.readAsDataURL(photoInput.files[0]);
+        } else {
+            notes.push(newNote);
+            localStorage.setItem('notes_list', JSON.stringify(notes));
+            renderNotes();
+            document.getElementById('noteTitle').value = '';
+            document.getElementById('noteText').value = '';
+            document.getElementById('notePhoto').value = '';
+        }
+    }
+    
+    function addPhotoToNote(index, event) {
+        if (event.target.files && event.target.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                notes[index].photo = e.target.result;
+                localStorage.setItem('notes_list', JSON.stringify(notes));
+                renderNotes();
+            };
+            reader.readAsDataURL(event.target.files[0]);
+        }
+    }
+    
+    function deleteNote(index) {
+        if (confirm('Удалить эту заметку?')) {
+            notes.splice(index, 1);
+            localStorage.setItem('notes_list', JSON.stringify(notes));
+            renderNotes();
+        }
+    }
+    
+    loadNotes();
+</script>
+</body>
+</html>

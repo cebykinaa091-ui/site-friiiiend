@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>О нас | 100 дел на лето 2026</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #fce4ec, #e1bee7, #b3e5fc);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        header {
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+        }
+        .nav-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        h1 {
+            color: #4a148c;
+            margin: 0;
+        }
+        .nav-links {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #5e35b1;
+            font-weight: bold;
+            padding: 8px 16px;
+            border-radius: 30px;
+            background: #f3e5f5;
+            transition: 0.3s;
+        }
+        .nav-links a:hover {
+            background: #ce93d8;
+            color: white;
+        }
+        
+        .about-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .profile-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            text-align: center;
+            transition: 0.3s;
+        }
+        .profile-card:hover {
+            transform: translateY(-5px);
+        }
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: #e1bee7;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: #7b1fa2;
+            overflow: hidden;
+            border: 3px solid #ce93d8;
+        }
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .profile-name {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #4a148c;
+        }
+        .profile-desc {
+            color: #666;
+            font-size: 0.9rem;
+            margin: 5px 0;
+        }
+        .profile-tag {
+            display: inline-block;
+            background: #e1bee7;
+            color: #4a148c;
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin: 3px;
+        }
+        .add-profile-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            border: 2px dashed #ce93d8;
+            background: white;
+            border-radius: 20px;
+            font-size: 1rem;
+            color: #7b1fa2;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .add-profile-btn:hover {
+            background: #f3e5f5;
+            border-color: #ab47bc;
+        }
+        
+        /* Форма добавления */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 400px;
+            width: 90%;
+        }
+        .modal-content input, .modal-content textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+        .modal-content button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .btn-save {
+            background: #ab47bc;
+            color: white;
+        }
+        .btn-cancel {
+            background: #ddd;
+            color: #333;
+        }
+        
+        @media (max-width: 600px) {
+            .about-grid {
+                grid-template-columns: 1fr;
+            }
+            .nav-links {
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div class="nav-header">
+            <h1> О нас</h1>
+            <div class="nav-links">
+                <a href="index.html">Главная</a>
+                <a href="photos.html">Фотки</a>
+                <a href="food.html">Вкусности</a>
+                <a href="active.html">Активности</a>
+                <a href="fun.html">Приколы</a>
+                <a href="diary.html">Впечатления</a>
+                <a href="about.html">О нас</a>
+                <a href="books.html"> Книги</a>
+                <a href="movies.html"> Фильмы</a>
+                <a href="notes.html"> Заметки</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="about-grid" id="profileGrid">
+        <!-- Загружается из JS -->
+    </div>
+
+    <button class="add-profile-btn" onclick="openModal()">+ Добавить анкету</button>
+
+    <!-- Модальное окно -->
+    <div class="modal" id="profileModal">
+        <div class="modal-content">
+            <h2 style="text-align:center; color:#4a148c;">Новая анкета</h2>
+            <input type="text" id="profileName" placeholder="Имя">
+            <input type="text" id="profileRole" placeholder="Роль (например: Автор идеи)">
+            <textarea id="profileDesc" placeholder="Расскажи о себе..."></textarea>
+            <input type="file" id="profilePhoto" accept="image/*">
+            <div style="display:flex; gap:10px; justify-content:center;">
+                <button class="btn-save" onclick="saveProfile()">Сохранить</button>
+                <button class="btn-cancel" onclick="closeModal()">Отмена</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let profiles = [];
+    
+    // Загрузка профилей
+    function loadProfiles() {
+        try {
+            const saved = localStorage.getItem('about_profiles');
+            if (saved) profiles = JSON.parse(saved);
+        } catch(e) {}
+        renderProfiles();
+    }
+    
+    function renderProfiles() {
+        const grid = document.getElementById('profileGrid');
+        grid.innerHTML = '';
+        
+        if (profiles.length === 0) {
+            grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:40px; color:#aaa;">Здесь пока нет анкет. Добавьте первую!</div>';
+            return;
+        }
+        
+        profiles.forEach((p, index) => {
+            const card = document.createElement('div');
+            card.className = 'profile-card';
+            card.innerHTML = `
+                <div class="profile-avatar">
+                    ${p.photo ? `<img src="${p.photo}" alt="${p.name}">` : '👤'}
+                </div>
+                <div class="profile-name">${p.name || 'Без имени'}</div>
+                ${p.role ? `<div style="color:#7b1fa2; font-size:0.9rem;">${p.role}</div>` : ''}
+                ${p.desc ? `<div class="profile-desc">${p.desc}</div>` : ''}
+                <div style="margin-top:10px;">
+                    <span class="profile-tag">👥 Участник лета 2026</span>
+                </div>
+                <button onclick="deleteProfile(${index})" style="margin-top:10px; border:none; background:#fce4ec; color:#c62828; padding:5px 15px; border-radius:20px; cursor:pointer;">Удалить</button>
+            `;
+            grid.appendChild(card);
+        });
+    }
+    
+    function openModal() {
+        document.getElementById('profileModal').classList.add('active');
+        document.getElementById('profileName').value = '';
+        document.getElementById('profileRole').value = '';
+        document.getElementById('profileDesc').value = '';
+        document.getElementById('profilePhoto').value = '';
+    }
+    
+    function closeModal() {
+        document.getElementById('profileModal').classList.remove('active');
+    }
+    
+    function saveProfile() {
+        const name = document.getElementById('profileName').value.trim();
+        const role = document.getElementById('profileRole').value.trim();
+        const desc = document.getElementById('profileDesc').value.trim();
+        const photoInput = document.getElementById('profilePhoto');
+        
+        const newProfile = { name, role, desc, photo: null };
+        
+        if (photoInput.files && photoInput.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                newProfile.photo = e.target.result;
+                profiles.push(newProfile);
+                localStorage.setItem('about_profiles', JSON.stringify(profiles));
+                renderProfiles();
+                closeModal();
+            };
+            reader.readAsDataURL(photoInput.files[0]);
+        } else {
+            profiles.push(newProfile);
+            localStorage.setItem('about_profiles', JSON.stringify(profiles));
+            renderProfiles();
+            closeModal();
+        }
+    }
+    
+    function deleteProfile(index) {
+        if (confirm('Удалить эту анкету?')) {
+            profiles.splice(index, 1);
+            localStorage.setItem('about_profiles', JSON.stringify(profiles));
+            renderProfiles();
+        }
+    }
+    
+    loadProfiles();
+</script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Приколы | 100 дел на лето 2026</title>
+    <style>
+        body { 
+            background: linear-gradient(135deg, #fce4ec, #f8bbd0); 
+            font-family: 'Segoe UI', sans-serif; 
+            margin: 0; 
+            padding: 20px;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        header { 
+            background: rgba(255,255,255,0.8); 
+            backdrop-filter: blur(10px); 
+            padding: 20px; 
+            border-radius: 20px; 
+            margin-bottom: 30px; 
+        }
+        .nav-header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            flex-wrap: wrap; 
+        }
+        .nav-links a { 
+            text-decoration: none; 
+            color: #880e4f; 
+            font-weight: bold; 
+            padding: 8px 16px; 
+            border-radius: 30px; 
+            background: #fce4ec; 
+            transition: 0.3s; 
+        }
+        .nav-links a:hover { 
+            background: #f48fb1; 
+            color: white; 
+        }
+        h1 { color: #880e4f; }
+        
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .photo-card {
+            aspect-ratio: 1/1;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: #ccc;
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+            border: 2px dashed #f48fb1;
+        }
+        .photo-card:hover { 
+            transform: scale(1.05); 
+            border-color: #c2185b; 
+        }
+        .photo-card img { 
+            width: 100%; 
+            height: 100%; 
+            object-fit: cover; 
+        }
+        .photo-card input[type="file"] { 
+            position: absolute; 
+            width: 100%; 
+            height: 100%; 
+            opacity: 0; 
+            cursor: pointer; 
+        }
+        @media (max-width: 600px) {
+            .photo-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div class="nav-header">
+            <h1>😂 Приколы</h1>
+            <div class="nav-links">
+                <a href="index.html">Главная</a>
+                <a href="photos.html">Фотки</a>
+                <a href="food.html">Вкусности</a>
+                <a href="active.html">Активности</a>
+                <a href="fun.html">Приколы</a>
+                <a href="diary.html">Впечатления</a>
+                <a href="about.html"> О нас</a>
+                <a href="books.html"> Книги</a>
+                <a href="movies.html"> Фильмы</a>
+                <a href="notes.html"> Заметки</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="photo-grid" id="funGrid"></div>
+</div>
+<script>
+    const grid = document.getElementById('funGrid');
+    const storageKey = 'fun_data';
+    
+    let savedPhotos = {};
+    try {
+        const saved = localStorage.getItem(storageKey);
+        if (saved) savedPhotos = JSON.parse(saved);
+    } catch(e) {}
+
+    for (let i = 1; i <= 25; i++) {
+        const card = document.createElement('div');
+        card.className = 'photo-card';
+        
+        const img = document.createElement('img');
+        img.id = `fimg_${i}`;
+        if (savedPhotos[i]) {
+            img.src = savedPhotos[i];
+            img.style.display = 'block';
+        } else {
+            img.style.display = 'none';
+        }
+        
+        const span = document.createElement('span');
+        span.style.pointerEvents = 'none';
+        span.textContent = `🤪 ${i}`;
+        if (savedPhotos[i]) span.style.display = 'none';
+        
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/*';
+        input.onchange = function(event) {
+            if (event.target.files && event.target.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    img.src = e.target.result;
+                    img.style.display = 'block';
+                    span.style.display = 'none';
+                    savedPhotos[i] = e.target.result;
+                    localStorage.setItem(storageKey, JSON.stringify(savedPhotos));
+                }
+                reader.readAsDataURL(event.target.files[0]);
+            }
+        };
+        
+        card.appendChild(span);
+        card.appendChild(img);
+        card.appendChild(input);
+        grid.appendChild(card);
+    }
+</script>
+</body>
+</html>
